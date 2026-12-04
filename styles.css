@@ -756,3 +756,23 @@ body:has(.event-popup[open]) { overflow: hidden; }
 .event-popup .tournament-panel { padding: clamp(20px, 4vw, 40px); }
 .event-popup .event-feature { margin: 0; border: 0; }
 .event-popup .event-feature-body h3 { font: 800 clamp(30px, 3.2vw, 46px)/1.05 var(--display); text-transform: uppercase; letter-spacing: -.3px; margin: 20px 0; }
+
+/* Completed course gallery in the shared event panel. */
+.event-feature-heading, .event-photo-gallery { grid-column: 1 / -1; }
+.event-feature-heading { padding-bottom: 0; }
+.event-feature-heading .event-feature-venue { margin-bottom: 0; }
+.event-photo-gallery { padding: clamp(20px, 3vw, 42px); }
+.event-photo-gallery h4 { margin: 0 0 14px; color: var(--gold); font: 700 24px/1.2 var(--display); }
+.event-photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.event-photo-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #0e0e10;
+  border: 1px solid #e7b95740;
+}
+@media (max-width: 640px) {
+  .event-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}

@@ -55,6 +55,8 @@ for (const club of clubData.clubs) {
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 
+const rightsFooter = (await readFile(join(root, 'scripts/content-rights-footer.html'), 'utf8')).trimEnd();
+
 for (const file of files) {
   const source = join(root, file);
   const destination = join(output, file);
@@ -62,7 +64,10 @@ for (const file of files) {
 
   if (file.endsWith('.html') || ['robots.txt', 'sitemap.xml'].includes(file)) {
     const contents = await readFile(source, 'utf8');
-    await writeFile(destination, sourceSiteUrls.reduce((html, origin) => html.replaceAll(origin, siteUrl), contents));
+    const page = file.endsWith('.html')
+      ? contents.replace(/^ *<div class="container footer-bottom">.*$/m, () => rightsFooter)
+      : contents;
+    await writeFile(destination, sourceSiteUrls.reduce((html, origin) => html.replaceAll(origin, siteUrl), page));
   } else {
     await cp(source, destination);
   }

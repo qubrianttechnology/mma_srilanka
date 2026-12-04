@@ -20,14 +20,17 @@ function eventCards(eventsHtml, siteUrl) {
         ? ' · ' + timeFormat.format(day).toUpperCase()
         : '';
       const category = event['@type'] === 'EducationEvent' ? 'Course' : 'Tournament';
+      const completedCourse = category === 'Course' && event.endDate;
+      const categoryLabel = completedCourse ? category + ' \u00b7 Completed' : category;
+      const action = completedCourse ? '<span>View photos <span aria-hidden="true">&#8599;</span></span>' : '<span aria-hidden="true">&#8599;</span>';
       const venue = event.location?.name;
       return '<article class="update-card update-card--event">\n' +
         '  <a class="update-card-link" href="' + escapeHtml(href.pathname + href.hash) + '">\n' +
         '    <span class="update-event-art"><img src="/assets/slmmaf-emblem-transparent.png" alt="" width="64" height="64" loading="lazy" decoding="async"></span>\n' +
-        '    <div class="update-card-body"><span class="update-category">' + category + '</span><h3>' + escapeHtml(event.name) + '</h3>' +
+        '    <div class="update-card-body"><span class="update-category">' + categoryLabel + '</span><h3>' + escapeHtml(event.name) + '</h3>' +
         (venue ? '<p>' + escapeHtml(venue) + '</p>' : '') + '</div>\n' +
         '    <div class="update-card-footer"><time datetime="' + escapeHtml(event.startDate) + '">' + dateFormat.format(day) + when +
-        '</time><span aria-hidden="true">&#8599;</span></div>\n' +
+        '</time>' + action + '</div>\n' +
         '  </a>\n</article>';
     });
 }

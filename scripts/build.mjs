@@ -114,7 +114,10 @@ const pageFiles = new Set([...files.filter(file => file.endsWith('.html') && fil
 for (const file of pageFiles) {
   const destination = join(output, file);
   const html = await readFile(destination, 'utf8');
-  await writeFile(destination, enhanceSeo(html, { file, siteUrl, verification: process.env.GOOGLE_SITE_VERIFICATION || '' }));
+  const withSnow = html
+    .replace('</head>', '  <link rel="stylesheet" href="/assets/seasonal-snow.css">\n</head>')
+    .replace('</body>', '  <script src="/assets/seasonal-snow.js" defer></script>\n</body>');
+  await writeFile(destination, enhanceSeo(withSnow, { file, siteUrl, verification: process.env.GOOGLE_SITE_VERIFICATION || '' }));
 }
 const routes = ['', 'about', 'programmes', 'events', 'news', 'contact', ...clubSite.paths];
 await writeFile(join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + routes.map(route => '  <url><loc>' + siteUrl + '/' + route + '</loc></url>').join('\n') + '\n</urlset>\n');

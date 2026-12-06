@@ -44,27 +44,42 @@ body.intro-active .seasonal-snow-toggle,
 .seasonal-snow[hidden],
 .seasonal-snow-toggle[hidden] { display: none; }
 
-.site-header .brand-copy strong { position: relative; }
+.site-header .brand-copy strong { position: relative; align-self: flex-start; }
 
 .site-header .brand-copy strong::before {
   content: "";
   position: absolute;
   top: -15px;
-  left: 9px;
+  right: -8px;
   width: 31px;
   height: 22px;
   background: url("/assets/seasonal-santa-hat.svg") center / contain no-repeat;
-  transform: rotate(-12deg);
+  transform: rotate(12deg);
+  transform-origin: 35% 90%;
+  animation: seasonal-hat-settle .85s ease-out both;
   pointer-events: none;
 }
 
 @media (max-width: 600px) {
   .site-header .brand-copy strong::before {
     top: -13px;
-    left: 7px;
+    right: -7px;
     width: 27px;
     height: 19px;
   }
+}
+
+body.intro-active .site-header .brand-copy strong::before { animation: none; }
+
+@keyframes seasonal-hat-settle {
+  0% { opacity: 0; transform: translateY(-9px) rotate(-12deg); }
+  55% { opacity: 1; transform: translateY(0) rotate(20deg); }
+  78% { transform: rotate(7deg); }
+  100% { transform: rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .brand-copy strong::before { animation: none; }
 }
 
 @keyframes seasonal-snow-fall {

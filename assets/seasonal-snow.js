@@ -1,5 +1,5 @@
 (() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const snow = document.createElement('div');
   snow.className = 'seasonal-snow';
   snow.setAttribute('aria-hidden', 'true');
@@ -15,8 +15,28 @@
     snow.append(flake);
   }
 
-  snow.addEventListener('animationend', event => {
-    if (event.target === snow) snow.remove();
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'seasonal-snow-toggle';
+  toggle.textContent = '\u2744';
+  toggle.setAttribute('aria-label', 'Snowfall');
+  let enabled = true;
+  try { enabled = sessionStorage.getItem('slmmaf-snowfall') !== 'off'; } catch {}
+
+  function syncSnow() {
+    snow.hidden = !enabled || reduceMotion.matches || document.hidden;
+    toggle.hidden = reduceMotion.matches;
+    toggle.setAttribute('aria-pressed', String(enabled));
+    toggle.title = enabled ? 'Pause snowfall' : 'Resume snowfall';
+  }
+
+  toggle.addEventListener('click', () => {
+    enabled = !enabled;
+    try { sessionStorage.setItem('slmmaf-snowfall', enabled ? 'on' : 'off'); } catch {}
+    syncSnow();
   });
-  document.body.append(snow);
+  reduceMotion.addEventListener('change', syncSnow);
+  document.addEventListener('visibilitychange', syncSnow);
+  syncSnow();
+  document.body.append(snow, toggle);
 })();

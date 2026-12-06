@@ -4,7 +4,6 @@
   z-index: 30;
   overflow: hidden;
   pointer-events: none;
-  animation: seasonal-snow-visibility 5s linear both;
 }
 
 .seasonal-snow > span {
@@ -16,18 +15,56 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 4px #7496b3;
-  opacity: .78;
+  opacity: .66;
   animation: seasonal-snow-fall var(--snow-speed) linear var(--snow-delay) infinite;
 }
 
-body.intro-active .seasonal-snow,
-body.intro-active .seasonal-snow > span {
-  animation-play-state: paused;
+.seasonal-snow-toggle {
+  position: fixed;
+  z-index: 90;
+  inset-inline-start: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #8193a5;
+  border-radius: 50%;
+  background: #182331;
+  color: #fff;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
 }
 
-@keyframes seasonal-snow-visibility {
-  0%, 100% { opacity: 0; }
-  12%, 70% { opacity: .8; }
+.seasonal-snow-toggle[aria-pressed="false"] { color: #a8b6c2; }
+.seasonal-snow-toggle:focus-visible { outline: 2px solid #74bbff; outline-offset: 3px; }
+
+body.intro-active .seasonal-snow,
+body.intro-active .seasonal-snow-toggle,
+.seasonal-snow[hidden],
+.seasonal-snow-toggle[hidden] { display: none; }
+
+.site-header .brand-copy strong { position: relative; }
+
+.site-header .brand-copy strong::before {
+  content: "";
+  position: absolute;
+  top: -15px;
+  left: 9px;
+  width: 31px;
+  height: 22px;
+  background: url("/assets/seasonal-santa-hat.svg") center / contain no-repeat;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .site-header .brand-copy strong::before {
+    top: -13px;
+    left: 7px;
+    width: 27px;
+    height: 19px;
+  }
 }
 
 @keyframes seasonal-snow-fall {
@@ -37,5 +74,5 @@ body.intro-active .seasonal-snow > span {
 }
 
 @media (prefers-reduced-motion: reduce), print {
-  .seasonal-snow { display: none; }
+  .seasonal-snow, .seasonal-snow-toggle { display: none; }
 }

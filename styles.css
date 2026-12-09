@@ -776,3 +776,9 @@ body:has(.event-popup[open]) { overflow: hidden; }
 @media (max-width: 640px) {
   .event-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
+
+/* National flag near the Home and About headings and the footer brand. */
+.national-flag { display: block; flex: none; }
+.national-flag--hero { width: clamp(48px, 5.5vw, 64px); height: auto; margin-bottom: 14px; }
+.footer-brand .brand-copy { display: flex; }
+.footer-brand-title { display: flex; align-items: center; gap: 9px; }

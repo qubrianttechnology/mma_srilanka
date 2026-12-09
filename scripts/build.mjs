@@ -115,7 +115,7 @@ for (const file of pageFiles) {
   const destination = join(output, file);
   const html = await readFile(destination, 'utf8');
   const withSnow = html
-    .replace('</head>', '  <link rel="stylesheet" href="/assets/seasonal-snow.css?v=3">\n</head>')
+    .replace('</head>', '  <link rel="stylesheet" href="/assets/seasonal-snow.css?v=4">\n</head>')
     .replace('</body>', '  <script src="/assets/seasonal-snow.js?v=2" defer></script>\n</body>');
   await writeFile(destination, enhanceSeo(withSnow, { file, siteUrl, verification: process.env.GOOGLE_SITE_VERIFICATION || '' }));
 }

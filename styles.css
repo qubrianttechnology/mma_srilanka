@@ -777,9 +777,9 @@ body:has(.event-popup[open]) { overflow: hidden; }
   .event-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
 
-/* National flag near the Home and About headings and the footer brand. */
+/* National flag in the header, on About, and in the footer. */
 .national-flag { display: block; flex: none; }
-.hero-country { white-space: nowrap; }
-.national-flag--hero { display: inline-block; width: clamp(34px, .66em, 56px); height: auto; margin-inline-start: .18em; vertical-align: .08em; }
+.nav-brand-title { display: flex; align-items: center; gap: clamp(10px, 1vw, 14px); white-space: nowrap; }
+.national-flag--nav { width: clamp(32px, 3.4vw, 48px); height: auto; }
 .footer-brand .brand-copy { display: flex; }
 .footer-brand-title { display: flex; align-items: center; gap: 9px; }

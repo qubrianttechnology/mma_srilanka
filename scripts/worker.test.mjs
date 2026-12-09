@@ -19,12 +19,23 @@ assert.equal((await worker.fetch(new Request('http://127.0.0.1:8787/about'), env
 for(const route of ['/','/about','/clubs/','/clubs/mma-colombo-combat-club/','/clubs/countries/lk/']) assert.equal((await worker.fetch(new Request('https://example.test'+route),env)).status,200);
 const missing=await worker.fetch(new Request('https://example.test/missing.png'),{ASSETS:{fetch:async()=>new Response('Not found',{status:404})}});
 assert.equal(missing.status,404);assert.equal(missing.headers.get('X-Robots-Tag'),'noindex');assert.equal(missing.headers.get('Cache-Control'),null);
-const post=await worker.fetch(new Request('https://example.test/contact.html',{method:'POST'}),env);assert.equal(post.status,200);
+const post=await worker.fetch(new Request('https://example.test/contact.html',{method:'POST'}),env);
+assert.equal(post.status,405);
+assert.equal(post.headers.get('Allow'),'GET, HEAD');
+const contact = await worker.fetch(new Request('https://mmasrilanka.com/contact'), env);
+const csp = contact.headers.get('Content-Security-Policy');
+assert(csp.split('; ').includes("script-src 'self'"));
+assert(csp.split('; ').includes("frame-ancestors 'none'"));
+assert.equal(contact.headers.get('Strict-Transport-Security'), 'max-age=15552000');
+const local = await worker.fetch(new Request('http://127.0.0.1:8787/contact'), env);
+assert.equal(local.headers.get('Strict-Transport-Security'), null);
 console.log('Canonical redirects, query preservation, no redirect loops, method handling and 404 indexing rules passed.');
 
 const database = new DatabaseSync(':memory:');
 database.exec(await readFile(new URL('../migrations/0001_registrations.sql', import.meta.url), 'utf8'));
+const registrationOrigin = 'https://mmasrilanka.com';
 const registrationEnv = {
+  REGISTRATION_ORIGIN: registrationOrigin,
   REGISTRATION_LIMIT: { limit: async () => ({ success: true }) },
   REGISTRATIONS: {
     prepare(sql) {
@@ -40,14 +51,27 @@ const applicant = {
   interest: 'Athlete',
   programme: 'camp'
 };
-const submit = (fields = applicant, bindings = registrationEnv, origin = 'https://example.test') =>
-  worker.fetch(new Request('https://example.test/api/registration', {
+const submit = (fields = applicant, bindings = registrationEnv, origin = registrationOrigin, host = registrationOrigin) =>
+  worker.fetch(new Request(host + '/api/registration', {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json' },
     body: JSON.stringify(fields)
   }), bindings);
 
 assert.equal((await submit(applicant, registrationEnv, 'https://other.test')).status, 403);
+const alternate = await submit(applicant, registrationEnv, 'https://preview.test', 'https://preview.test');
+assert.equal(alternate.status, 403);
+assert.equal(alternate.headers.get('Cache-Control'), 'no-store');
+assert.equal((await submit(applicant, { ...registrationEnv, REGISTRATION_ORIGIN: undefined })).status, 403);
+const registrationGet = await worker.fetch(new Request(registrationOrigin + '/api/registration'), registrationEnv);
+assert.equal(registrationGet.status, 405);
+assert.equal(registrationGet.headers.get('Allow'), 'POST');
+assert.equal(registrationGet.headers.get('Cache-Control'), 'no-store');
+assert.equal(registrationGet.headers.get('X-Content-Type-Options'), 'nosniff');
+assert.equal((await submit([], registrationEnv)).status, 400);
+assert.equal((await submit({ ...applicant, message: 'x'.repeat(8192) }, {
+  ...registrationEnv, REGISTRATION_LIMIT: { limit: async () => ({ success: false }) }
+})).status, 429, 'Apply the rate limit before reading the input stream');
 assert.equal((await submit({ ...applicant, programme: 'unknown' })).status, 400);
 assert.equal((await submit({ ...applicant, message: 'x'.repeat(8192) })).status, 413);
 assert.equal((await submit(applicant, {

@@ -98,7 +98,14 @@ The contact page includes role-specific membership enquiries, a three-step expla
 
 The form submits membership, club affiliation, and event requests to the Worker. Requests are stored in the private `slmmaf-registrations` D1 database. Federation administrators can review the `registrations` table in the Cloudflare D1 dashboard and follow up using the applicant's contact details. The website confirms receipt, and the federation confirms membership or participation separately.
 
-Run `npx wrangler d1 migrations apply REGISTRATIONS --local` before using the form in local development. Apply new migrations with `--remote` before deploying a Worker version that depends on them.
+The production registration endpoint only accepts submissions from `https://mmasrilanka.com`. Preview URLs serve the public pages but cannot write to the production registration database. To test the form locally, first apply the local D1 migrations, then run Wrangler with an explicit local origin:
+
+```bash
+npx wrangler d1 migrations apply REGISTRATIONS --local
+npm run dev -- --var REGISTRATION_ORIGIN:http://127.0.0.1:8787
+```
+
+Open the exact local URL configured above when submitting. Apply new migrations with `--remote` before deploying a Worker version that depends on them.
 
 ## Website pages
 

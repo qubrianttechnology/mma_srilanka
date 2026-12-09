@@ -1,3 +1,6 @@
+// Suppress the browser context menu on site pages.
+document.addEventListener('contextmenu', event => event.preventDefault());
+
 const header = document.querySelector('[data-header]');
 const toggle = document.querySelector('[data-menu-toggle]');
 const nav = document.querySelector('[data-nav]');
